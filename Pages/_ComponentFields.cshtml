@@ -1,0 +1,223 @@
+@model ComponentConfig
+
+@if (Model.GetType().Name == "WebConfig")
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as WebConfig).WebApiName" class="control-label">API Name:</label>
+                <input asp-for="@(Model as WebConfig).WebApiName" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as WebConfig).DefaultDir" class="control-label">Default Directory:</label>
+                <input asp-for="@(Model as WebConfig).DefaultDir" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as WebConfig).WebApiPort" class="control-label">API Port:</label>
+                <input asp-for="@(Model as WebConfig).WebApiPort" class="form-control" type="number" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.SourceDir" class="control-label">Source Directory:</label>
+                <input asp-for="@Model.SourceDir" class="form-control" />
+            </div>
+        </div>
+    </div>
+}
+else if (Model.GetType().Name == "BinConfig")
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as BinConfig).DefaultDir" class="control-label">Default Directory:</label>
+                <input asp-for="@(Model as BinConfig).DefaultDir" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.SourceDir" class="control-label">Source Directory:</label>
+                <input asp-for="@Model.SourceDir" class="form-control" />
+            </div>
+        </div>
+    </div>
+}
+else if (Model.GetType().Name == "PgSqlConfig")
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.InstallerName" class="control-label">Installer Name:</label>
+                <input asp-for="@Model.InstallerName" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.SourceDir" class="control-label">Source Directory:</label>
+                <input asp-for="@Model.SourceDir" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as PgSqlConfig).PgSqlServerPort" class="control-label">Server Port:</label>
+                <input asp-for="@(Model as PgSqlConfig).PgSqlServerPort" class="form-control" type="number" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as PgSqlConfig).PgSqlSuperUserName" class="control-label">Super User Name:</label>
+                <input asp-for="@(Model as PgSqlConfig).PgSqlSuperUserName" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as PgSqlConfig).PgSqlSuperUserPassword" class="control-label">Super User Password:</label>
+                <input asp-for="@(Model as PgSqlConfig).PgSqlSuperUserPassword" class="form-control" type="password" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as PgSqlConfig).PgSqlUser" class="control-label">User:</label>
+                <input asp-for="@(Model as PgSqlConfig).PgSqlUser" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as PgSqlConfig).PgSqlPwd" class="control-label">Password:</label>
+                <input asp-for="@(Model as PgSqlConfig).PgSqlPwd" class="form-control" type="password" />
+            </div>
+        </div>
+    </div>
+}
+else if (Model.GetType().Name == "PgSqlDbConfig")
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as PgSqlDbConfig).DbName" class="control-label">Database Name:</label>
+                <input asp-for="@(Model as PgSqlDbConfig).DbName" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.InstallerName" class="control-label">Installer Name:</label>
+                <input asp-for="@Model.InstallerName" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.SourceDir" class="control-label">Source Directory:</label>
+                <input asp-for="@Model.SourceDir" class="form-control" />
+            </div>
+        </div>
+    </div>
+}
+else if (Model.GetType().Name == "CudaConfig" || Model.GetType().Name == "CudaUpdateConfig")
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.InstallerName" class="control-label">Installer Name:</label>
+                <input asp-for="@Model.InstallerName" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.SourceDir" class="control-label">Source Directory:</label>
+                <input asp-for="@Model.SourceDir" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as CudaConfig).DestCudaUpdate" class="control-label">CUDA Update Destination:</label>
+                <input asp-for="@(Model as CudaConfig).DestCudaUpdate" class="form-control" />
+            </div>
+        </div>
+    </div>
+}
+else if (Model.GetType().Name == "WinConsoleConfig")
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.InstallerName" class="control-label">Installer Name:</label>
+                <input asp-for="@Model.InstallerName" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.SourceDir" class="control-label">Source Directory:</label>
+                <input asp-for="@Model.SourceDir" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as WinConsoleConfig).CheckWinConsole" class="control-label">Check WinConsole:</label>
+                <input asp-for="@(Model as WinConsoleConfig).CheckWinConsole" class="form-control" type="number" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as WinConsoleConfig).WinConsoleProcessName" class="control-label">Process Name:</label>
+                <input asp-for="@(Model as WinConsoleConfig).WinConsoleProcessName" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as WinConsoleConfig).WinConsoleDir" class="control-label">Directory:</label>
+                <input asp-for="@(Model as WinConsoleConfig).WinConsoleDir" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as WinConsoleConfig).WinConsoleIni" class="control-label">INI File:</label>
+                <input asp-for="@(Model as WinConsoleConfig).WinConsoleIni" class="form-control" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@(Model as WinConsoleConfig).NeedWinConsoleAsService" class="control-label">Run as Service:</label>
+                <input asp-for="@(Model as WinConsoleConfig).NeedWinConsoleAsService" class="form-control" type="number" />
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.InstallerName" class="control-label">Installer Name:</label>
+                <input asp-for="@Model.InstallerName" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="@Model.SourceDir" class="control-label">Source Directory:</label>
+                <input asp-for="@Model.SourceDir" class="form-control" />
+            </div>
+        </div>
+    </div>
+}

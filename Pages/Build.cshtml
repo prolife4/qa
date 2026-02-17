@@ -1,0 +1,88 @@
+@page "/build"
+@model BuildModel
+@inject UploadService UploadService
+@inject IniFileService IniFileService
+
+<h1>Build Installer</h1>
+<p>Review your configuration and build the installer</p>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h3>Configuration Summary</h3>
+    </div>
+    <div class="card-body">
+        <h4>Main Configuration</h4>
+        <ul>
+            <li><strong>App Name:</strong> @Model.MainConfig.AppName</li>
+            <li><strong>Setup Name:</strong> @Model.MainConfig.AppSetupName</li>
+            <li><strong>Version:</strong> @Model.MainConfig.AppVersion</li>
+            <li><strong>Publisher:</strong> @Model.MainConfig.AppPublisher</li>
+            <li><strong>URL:</strong> @Model.MainConfig.AppURL</li>
+            <li><strong>Group Name:</strong> @Model.MainConfig.AppGroupName</li>
+        </ul>
+
+        <h4>Icon Configuration</h4>
+        <ul>
+            <li><strong>Icon File:</strong> @Model.IconConfig.SetupIconFile</li>
+            <li><strong>Background Image:</strong> @Model.IconConfig.SetupImageFile</li>
+        </ul>
+
+        <h4>Enabled Components</h4>
+        <ul>
+            @foreach (var component in Model.EnabledComponents)
+            {
+                <li><strong>@component.Name:</strong> Enabled (@(component.Enabled == 1 ? "Yes" : "No"))</li>
+            }
+        </ul>
+    </div>
+</div>
+
+<form method="post">
+    <div class="mb-3">
+        <label for="buildNotes" class="form-label">Build Notes (optional)</label>
+        <textarea class="form-control" id="buildNotes" name="BuildNotes" rows="3"></textarea>
+    </div>
+    
+    <button type="submit" class="btn btn-success" id="buildButton" disabled="@(Model.BuildInProgress ? "disabled" : null)">@((Model.BuildInProgress ? "Building..." : "Build Installer"))</button>
+</form>
+
+@if (Model.BuildInProgress)
+{
+    <div class="mt-3">
+        <div class="progress">
+            <div class="progress-bar" role="progressbar" style="width: @Model.Progress%" aria-valuenow="@Model.Progress" aria-valuemin="0" aria-valuemax="100">@Model.Progress%</div>
+        </div>
+        <p>@Model.StatusMessage</p>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.OutputFilePath))
+{
+    <div class="mt-3">
+        <h4>Build Complete!</h4>
+        <p>Your installer has been built successfully.</p>
+        <a href="@Model.OutputFilePath" class="btn btn-primary" download>Download Installer</a>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Enable the build button after initial load
+        document.addEventListener('DOMContentLoaded', function() {
+            const buildButton = document.getElementById('buildButton');
+            if (buildButton) {
+                buildButton.disabled = false;
+            }
+        });
+    </script>
+}

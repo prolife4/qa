@@ -1,0 +1,155 @@
+﻿@page "/"
+@model IndexModel
+@inject UploadService UploadService
+@inject IniFileService IniFileService
+
+<h1>Installer Builder</h1>
+<p>Configure your installer components</p>
+
+<div class="container">
+    <form method="post">
+        <!-- Main Configuration (always included) -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3>Main Configuration</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="@Model.MainConfig.AppName" class="control-label">Application Name:</label>
+                            <input asp-for="@Model.MainConfig.AppName" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="@Model.MainConfig.AppSetupName" class="control-label">Setup Name:</label>
+                            <input asp-for="@Model.MainConfig.AppSetupName" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="@Model.MainConfig.AppVersion" class="control-label">Version:</label>
+                            <input asp-for="@Model.MainConfig.AppVersion" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="@Model.MainConfig.AppPublisher" class="control-label">Publisher:</label>
+                            <input asp-for="@Model.MainConfig.AppPublisher" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="@Model.MainConfig.AppURL" class="control-label">URL:</label>
+                            <input asp-for="@Model.MainConfig.AppURL" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="@Model.MainConfig.AppGroupName" class="control-label">Group Name:</label>
+                            <input asp-for="@Model.MainConfig.AppGroupName" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Icon Configuration (always included) -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h3>Icon Configuration</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="@Model.IconConfig.SetupIconFile" class="control-label">Icon File:</label>
+                            <input asp-for="@Model.IconConfig.SetupIconFile" class="form-control" />
+                            @if (!string.IsNullOrEmpty(Model.IconConfig.SetupIconFile) && !UploadService.FileExists(Model.IconConfig.SetupIconFile, "src/dist"))
+                            {
+                                <div class="alert alert-warning mt-2">
+                                    <p>Icon file not found in src/dist folder. Please upload:</p>
+                                    <component type="typeof(FileUpload)" render-mode="Server" param-FileType='"image"' param-TargetDirectory='"src/dist"' param-ConfigSection='Model.IconConfig' param-PropertyName='"SetupIconFile"' param-UploadService='UploadService' />
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="@Model.IconConfig.SetupImageFile" class="control-label">Background Image:</label>
+                            <input asp-for="@Model.IconConfig.SetupImageFile" class="form-control" />
+                            @if (!string.IsNullOrEmpty(Model.IconConfig.SetupImageFile) && !UploadService.FileExists(Model.IconConfig.SetupImageFile, "src/dist"))
+                            {
+                                <div class="alert alert-warning mt-2">
+                                    <p>Background image not found in src/dist folder. Please upload:</p>
+                                    <component type="typeof(FileUpload)" render-mode="Server" param-FileType='"image"' param-TargetDirectory='"src/dist"' param-ConfigSection='Model.IconConfig' param-PropertyName='"SetupImageFile"' param-UploadService='UploadService' />
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Components Configuration -->
+        <h3>Components</h3>
+        <p>Select which components to include in the installer</p>
+
+        @foreach (var component in Model.Components)
+        {
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h4>@component.Name</h4>
+                </div>
+                <div class="card-body">
+                    <div class="form-check form-switch mb-3">
+                        <input type="checkbox" class="form-check-input" id="enabled_@component.Name" name="EnabledComponents" value="@component.Name" 
+                               @(component.Enabled == 1 ? "checked" : "") onchange="toggleComponent('@component.Name', this.checked)">
+                        <label class="form-check-label" for="enabled_@component.Name">Enable @component.Name</label>
+                    </div>
+
+                    <div id="component_@component.Name" style="@(component.Enabled == 1 ? "" : "display:none;")">
+                        @await Html.PartialAsync("_ComponentFields", component)
+                        
+                        @if (IsInstallerComponent(component))
+                        {
+                            @if (string.IsNullOrEmpty(component.InstallerName) || !UploadService.FileExists(component.InstallerName ?? "", component.SourceDir))
+                            {
+                                <div class="alert alert-warning mt-3">
+                                    <p>Installer file not found in @component.SourceDir folder. Please upload:</p>
+                                    <component type="typeof(FileUpload)" render-mode="Server" param-FileType='"application"' param-TargetDirectory='component.SourceDir' param-ConfigSection='component' param-PropertyName='"InstallerName"' param-UploadService='UploadService' />
+                                </div>
+                            }
+                        }
+                        else if (IsFolderComponent(component))
+                        {
+                            @if (!UploadService.DirectoryExists(component.SourceDir))
+                            {
+                                <div class="alert alert-warning mt-3">
+                                    <p>Directory @component.SourceDir not found. Please upload a ZIP archive:</p>
+                                    <component type="typeof(ZipUpload)" render-mode="Server" param-TargetDirectory='component.SourceDir' param-UploadService='UploadService' />
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <button type="submit" class="btn btn-primary">Save Configuration</button>
+    </form>
+</div>
+
+<script>
+function toggleComponent(componentName, isEnabled) {
+    const componentDiv = document.getElementById('component_' + componentName);
+    if (componentDiv) {
+        componentDiv.style.display = isEnabled ? '' : 'none';
+    }
+}
+</script>

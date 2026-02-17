@@ -1,0 +1,38 @@
+```
+# Build results
+obj/
+bin/
+
+# User-specific files
+.vs/
+.vscode/
+*.user
+*.userosscache
+*.suo
+*.csproj.user
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# Dependencies
+node_modules/
+packages/
+
+# Logs
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Compiled and build artifacts
+*.dll
+*.exe
+*.pdb
+*.mdb
+*.exe.config
+*.userprefs
+project.lock.json
+```
