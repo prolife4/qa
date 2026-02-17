@@ -1,0 +1,132 @@
+@using Microsoft.AspNetCore.Components.Forms
+@inject IJSRuntime JSRuntime
+@attribute [RenderModeServer]
+
+<input type="file" @ref="fileInputRef" @onchange="OnFileSelected" style="display: none;" />
+
+<div class="upload-section">
+    <div class="btn-group" role="group">
+        <button type="button" class="btn btn-outline-primary" @onclick="SelectFileFromDisk">
+            Upload from Disk
+        </button>
+        <button type="button" class="btn btn-outline-secondary" @onclick="HandleUrlUpload">
+            Upload from URL
+        </button>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(progressMessage))
+{
+    <div class="progress-container mt-3">
+        <div class="progress">
+            <div class="progress-bar" role="progressbar" style="width: @progressPercentage%;">@progressMessage</div>
+        </div>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert @(isError ? "alert-danger" : "alert-success") mt-3">@message</div>
+}
+
+@code {
+    [Parameter] public string FileType { get; set; } = "application";
+    [Parameter] public string TargetDirectory { get; set; } = "";
+    [Parameter] public object? ConfigSection { get; set; }
+    [Parameter] public string? PropertyName { get; set; }
+    [Parameter] public UploadService? UploadService { get; set; }
+
+    private ElementReference fileInputRef;
+    private string? message;
+    private bool isError;
+    private string progressMessage = "";
+    private int progressValue = 0;
+    private string progressPercentage => $"{progressValue}%";
+
+    private void SelectFileFromDisk()
+    {
+        if (UploadService == null) return;
+        
+        JSRuntime.InvokeVoidAsync("clickElement", fileInputRef);
+    }
+
+    private async Task OnFileSelected(InputFileChangeEventArgs e)
+    {
+        if (UploadService == null) return;
+        
+        var file = e.File;
+        if (file is null) return;
+
+        progressMessage = "Uploading file...";
+        progressValue = 0;
+
+        var fileName = await UploadService.UploadFileAsync(file, TargetDirectory);
+        
+        if (!string.IsNullOrEmpty(fileName))
+        {
+            // Update the property in the config section
+            if (ConfigSection != null && !string.IsNullOrEmpty(PropertyName))
+            {
+                var prop = ConfigSection.GetType().GetProperty(PropertyName);
+                if (prop != null && prop.CanWrite)
+                {
+                    prop.SetValue(ConfigSection, fileName);
+                }
+            }
+            
+            message = $"File '{fileName}' uploaded successfully to {TargetDirectory}";
+            isError = false;
+            progressValue = 100;
+            progressMessage = "Upload complete";
+        }
+        else
+        {
+            message = "Failed to upload file";
+            isError = true;
+        }
+    }
+
+    private async Task HandleUrlUpload()
+    {
+        if (UploadService == null) return;
+        
+        var url = await JSRuntime.InvokeAsync<string>("prompt", "Enter the URL of the file to download:");
+        if (string.IsNullOrEmpty(url)) return;
+
+        var fileName = Path.GetFileName(url);
+        if (string.IsNullOrEmpty(fileName))
+        {
+            message = "Could not determine filename from URL";
+            isError = true;
+            return;
+        }
+
+        progressMessage = "Downloading file...";
+        progressValue = 0;
+
+        var success = await UploadService.DownloadAndSaveFileAsync(url, TargetDirectory, fileName);
+        
+        if (success)
+        {
+            // Update the property in the config section
+            if (ConfigSection != null && !string.IsNullOrEmpty(PropertyName))
+            {
+                var prop = ConfigSection.GetType().GetProperty(PropertyName);
+                if (prop != null && prop.CanWrite)
+                {
+                    prop.SetValue(ConfigSection, fileName);
+                }
+            }
+            
+            message = $"File '{fileName}' downloaded successfully to {TargetDirectory}";
+            isError = false;
+            progressValue = 100;
+            progressMessage = "Download complete";
+        }
+        else
+        {
+            message = "Failed to download file";
+            isError = true;
+        }
+    }
+}

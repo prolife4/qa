@@ -1,0 +1,39 @@
+@using System.Diagnostics
+@page "/api/build"
+@inject IWebHostEnvironment Environment
+@functions {
+    public async Task<IActionResult> OnPostAsync()
+    {
+        var output = new StringBuilder();
+        var psi = new ProcessStartInfo
+        {
+            FileName = "iscc",
+            Arguments = "setup_script.iss",
+            WorkingDirectory = Environment.ContentRootPath,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        try
+        {
+            using (var process = Process.Start(psi))
+            {
+                var stdout = process.StandardOutput.ReadToEndAsync();
+                var stderr = process.StandardError.ReadToEndAsync();
+                
+                await process.WaitForExitAsync();
+                
+                var outputResult = await stdout;
+                var errorResult = await stderr;
+                
+                return Content($"Exit Code: {process.ExitCode}\nOutput: {outputResult}\nError: {errorResult}", "text/plain");
+            }
+        }
+        catch (Exception ex)
+        {
+            return Content($"Error: {ex.Message}", "text/plain");
+        }
+    }
+}
